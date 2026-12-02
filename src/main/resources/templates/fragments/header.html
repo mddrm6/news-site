@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head><meta charset="UTF-8"><title>Header</title></head>
+<body>
+
+<header class="header" th:fragment="header(activePage)">
+    <div class="header-inner">
+        <div class="logo">NewsSite</div>
+        <nav>
+            <a th:href="@{/}"
+               th:classappend="${activePage == 'home'} ? 'active'">Главная</a>
+            <a th:href="@{/about}"
+               th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
+            <a th:href="@{/contacts}"
+               th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

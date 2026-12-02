@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' | NewsSite'">Контакты | NewsSite</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header('contacts')}"></div>
+
+<main>
+    <h1>Контакты</h1>
+    <ul class="contact-list">
+        <li th:each="item : ${contacts}">
+            <span class="contact-label" th:text="${item.label} + ':'">Label:</span>
+            <span th:text="${item.value}">Value</span>
+        </li>
+    </ul>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

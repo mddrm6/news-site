@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' | NewsSite'">О нас | NewsSite</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header('about')}"></div>
+
+<main>
+    <h1>О нас</h1>
+    <div class="about-text">
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. 
+            Voluptate illum enim commodi veniam obcaecati eius doloribus 
+            delectus laboriosam aspernatur iusto tenetur vel velit, architecto 
+            expedita fuga cumque odit reiciendis modi.</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. 
+            Voluptate illum enim commodi veniam obcaecati eius doloribus 
+            delectus laboriosam aspernatur iusto tenetur vel velit, architecto 
+            expedita fuga cumque odit reiciendis modi.</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. 
+            Voluptate illum enim commodi veniam obcaecati eius doloribus 
+            delectus laboriosam aspernatur iusto tenetur vel velit, architecto 
+            expedita fuga cumque odit reiciendis modi.</p>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
