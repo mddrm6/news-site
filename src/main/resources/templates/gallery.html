@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' | NewsSite'">Галерея | NewsSite</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header('home')}"></div>
+
+<main class="gallery-page">
+    <a th:href="@{/}" class="back-link">Назад к новостям</a>
+
+    <article class="full-article">
+        <h1 th:text="${article.name}">Заголовок</h1>
+        <div class="full-date" th:text="'Опубликовано: ' + ${article.date}">Дата</div>
+        
+        <img th:src="@{'/images/' + ${article.fullImage}}" 
+             th:alt="${article.name}" 
+             class="full-img">
+        
+        <div class="full-text" th:text="${article.desc}">
+            Текст статьи...
+        </div>
+    </article>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

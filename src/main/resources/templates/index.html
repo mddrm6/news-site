@@ -10,9 +10,24 @@
 <div th:replace="~{fragments/header :: header('home')}"></div>
 
 <main>
-    <section class="hero">
-        <h1>Добро пожаловать на NewsSite!</h1>
-    </section>
+    <h1>Последние новости</h1>
+
+    <div class="news-grid">
+        <article class="news-card" th:each="article, stat : ${articles}">
+            <div class="news-date" th:text="${article.date}">01.09.2021</div>
+            <h2 class="news-title" th:text="${article.name}">Заголовок</h2>
+            
+            <a th:href="@{'/gallery/' + ${stat.index}}" class="preview-link">
+                <img th:src="@{'/images/' + ${article.previewImage}}" 
+                     th:alt="${article.name}" 
+                     class="preview-img">
+            </a>
+            
+            <p class="news-desc" th:text="${article.shortDesc != null ? article.shortDesc : ''}"></p>
+            
+            <a th:href="@{'/gallery/' + ${stat.index}}" class="read-more">Читать далее</a>
+        </article>
+    </div>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>

@@ -9,11 +9,11 @@ import java.util.List;
 @Controller
 public class PageController {
 
-    @GetMapping("/")
-    public String index(Model model) {
-        model.addAttribute("title", "Главная");
-        return "index";
-    }
+    // @GetMapping("/")
+    // public String index(Model model) {
+    //     model.addAttribute("title", "Главная");
+    //     return "index";
+    // }
 
     @GetMapping("/about")
     public String about(Model model) {
