@@ -14,7 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/about", "/contacts", "/gallery/**", "/signin", "/css/**", "/images/**").permitAll()
+                .requestMatchers("/", "/about", "/contacts", "/gallery/**", "/signin", "/articles", "/articles/**", "/css/**", "/images/**").permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.disable())

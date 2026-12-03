@@ -1,6 +1,7 @@
 package com.example.newssite.controller;
 
-import com.example.newssite.model.Article;
+import com.example.newssite.model.ArticleJson;
+
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
@@ -18,12 +19,12 @@ import java.util.List;
 public class MainController {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private List<Article> articles;
+    private List<ArticleJson> articles;
 
     @PostConstruct
     public void init() throws IOException {
         try (InputStream inputStream = new ClassPathResource("articles.json").getInputStream()) {
-            articles = objectMapper.readValue(inputStream, new TypeReference<List<Article>>() {});
+            articles = objectMapper.readValue(inputStream, new TypeReference<List<ArticleJson>>() {});
         }
     }
 

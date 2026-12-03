@@ -2,7 +2,7 @@ package com.example.newssite.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class Article {
+public class ArticleJson {
 
     private String date;
     private String name;
