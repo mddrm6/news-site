@@ -2,13 +2,22 @@ package com.example.newssite.controller;
 
 import com.example.newssite.entity.Article;
 import com.example.newssite.repository.ArticleRepository;
+
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 @Controller
 @RequestMapping("/articles")
@@ -21,10 +30,12 @@ public class ArticleController {
     }
 
     @GetMapping
-    public String list(Model model) {
-        List<Article> articles = articleRepository.findAll();
+    public String list(@RequestParam(defaultValue = "0") int page, Model model) {
+        Page<Article> articlePage = articleRepository.findAll(
+                PageRequest.of(page, 5, Sort.by("date").descending())
+        );
         model.addAttribute("title", "Все новости");
-        model.addAttribute("articles", articles);
+        model.addAttribute("articles", articlePage);
         return "articles/list";
     }
 
@@ -32,9 +43,68 @@ public class ArticleController {
     public String view(@PathVariable Long id, Model model) {
         Article article = articleRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
-        
         model.addAttribute("title", article.getName());
         model.addAttribute("article", article);
         return "gallery";
+    }
+
+    @GetMapping("/new")
+    public String createForm(Model model) {
+        model.addAttribute("title", "Добавить новость");
+        model.addAttribute("article", new Article());
+        return "articles/form";
+    }
+
+    @PostMapping("/save")
+    public String save(@Valid @ModelAttribute("article") Article article,
+                       BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("title", "Добавить новость");
+            return "articles/form"; 
+        }
+        if (article.getDate() == null) {
+            article.setDate(LocalDateTime.now());
+        }
+        articleRepository.save(article);
+        return "redirect:/articles";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        Article article = articleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
+        model.addAttribute("title", "Редактировать новость");
+        model.addAttribute("article", article);
+        return "articles/form";
+    }
+
+    @PostMapping("/{id}/update")
+    public String update(@PathVariable Long id,
+                         @Valid @ModelAttribute("article") Article article,
+                         BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("title", "Редактировать новость");
+            return "articles/form";
+        }
+        
+        Article existing = articleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
+        
+        existing.setName(article.getName());
+        existing.setShortDesc(article.getShortDesc());
+        existing.setDescription(article.getDescription());
+
+        if (existing.getDate() == null) {
+            existing.setDate(LocalDateTime.now());
+        }
+        
+        articleRepository.save(existing);
+        return "redirect:/articles";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id) {
+        articleRepository.deleteById(id);
+        return "redirect:/articles";
     }
 }

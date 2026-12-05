@@ -1,6 +1,9 @@
 package com.example.newssite.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,6 +15,8 @@ public class Article {
     @Column(columnDefinition = "INTEGER")
     private Long id;
 
+    @NotBlank(message = "Заголовок не может быть пустым")
+    @Size(max = 255, message = "Заголовок не должен превышать 255 символов")
     @Column(nullable = false)
     private String name;
 
@@ -21,9 +26,11 @@ public class Article {
     @Column(name = "full_image")
     private String fullImage;
 
+    @Size(max = 500, message = "Краткое описание не должно превышать 500 символов")
     @Column(name = "short_desc", length = 500)
     private String shortDesc;
 
+    @NotBlank(message = "Текст статьи не может быть пустым")
     @Column(columnDefinition = "TEXT")
     private String description;
 
