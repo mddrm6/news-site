@@ -14,14 +14,31 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/about", "/contacts", "/gallery/**", "/signin", 
-                                "/articles", "/articles/**", "/comments/**", "/css/**", "/images/**").permitAll()
+                .requestMatchers("/articles/new", "/articles/save", 
+                     "/articles/*/edit", "/articles/*/update", "/articles/*/delete", 
+                     "/articles/*",
+                     "/comments/**").authenticated()
+    
+                .requestMatchers("/", "/about", "/contacts", "/articles", 
+                                "/signin", "/register", "/login", 
+                                "/css/**", "/images/**").permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form.disable())
-            .httpBasic(basic -> basic.disable()
-        );
-        
+            .formLogin(form -> form
+                .loginPage("/login")          
+                .loginProcessingUrl("/login") 
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login?error")
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")         
+                .logoutSuccessUrl("/")        
+                .invalidateHttpSession(true)  
+                .deleteCookies("JSESSIONID") 
+                .clearAuthentication(true)  
+            );
+
         return http.build();
     }
 }

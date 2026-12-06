@@ -1,35 +1,57 @@
 package com.example.newssite.controller;
 
 import com.example.newssite.dto.RegistrationRequest;
+import com.example.newssite.entity.User;
+import com.example.newssite.repository.UserRepository;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class AuthController {
 
-    @GetMapping("/signin")
-    public String create(Model model) {
-        model.addAttribute("registrationRequest", new RegistrationRequest());
-        return "auth/signin";
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    @PostMapping("/signin")
-    @ResponseBody
-    public ResponseEntity<?> registration(
-            @Valid @ModelAttribute("registrationRequest") RegistrationRequest request,
-            BindingResult bindingResult) {
+    @GetMapping("/login")
+    public String loginForm() {
+        return "auth/login";
+    }
 
-        if (bindingResult.hasErrors()) {
-            return ResponseEntity.badRequest().body(bindingResult.getAllErrors());
+    @GetMapping("/register")
+    public String registerForm(Model model) {
+        model.addAttribute("registerForm", new RegistrationRequest());
+        return "auth/register";
+    }
+
+    @PostMapping("/register")
+    public String register(@Valid @ModelAttribute("registerForm") RegistrationRequest form, BindingResult result) {
+        if (result.hasErrors()) {
+            return "auth/register";
         }
 
-        return ResponseEntity.ok(request);
+        if (userRepository.findByEmail(form.getEmail()).isPresent()) {
+            result.rejectValue("email", "error.registerForm", "Пользователь с таким email уже существует");
+            return "auth/register";
+        }
+
+        User user = new User();
+        user.setName(form.getName());
+        user.setEmail(form.getEmail());
+        user.setPassword(passwordEncoder.encode(form.getPassword()));
+
+        userRepository.save(user);
+
+        return "redirect:/login?registered";
     }
 }

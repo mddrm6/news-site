@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
 <head><meta charset="UTF-8"><title>Header</title></head>
 <body>
 
@@ -7,12 +8,23 @@
     <div class="header-inner">
         <div class="logo">NewsSite</div>
         <nav>
-            <a th:href="@{/}"
-               th:classappend="${activePage == 'home'} ? 'active'">Главная</a>
-            <a th:href="@{/about}"
-               th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
-            <a th:href="@{/contacts}"
-               th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>
+            <a th:href="@{/}" th:classappend="${activePage == 'home'} ? 'active'">Главная</a>
+            <a th:href="@{/articles}" th:classappend="${activePage == 'articles'} ? 'active'">Все новости</a>
+            <a th:href="@{/about}" th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
+            <a th:href="@{/contacts}" th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>
+
+            <span sec:authorize="isAuthenticated()">
+                <span sec:authentication="name" style="color: #fff; margin-left: 1rem;"></span>
+                
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-danger btn-sm" style="margin-left: 0.5rem;">Выйти</button>
+                </form>
+            </span>
+            
+            <span sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" style="margin-left: 1rem;">Вход</a>
+            </span>
         </nav>
     </div>
 </header>

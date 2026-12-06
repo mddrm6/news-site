@@ -10,22 +10,26 @@
 <div th:replace="~{fragments/header :: header('home')}"></div>
 
 <main>
-    <h1>Последние новости</h1>
+    <section class="hero" style="margin-bottom: 2rem;">
+        <h1>Добро пожаловать на NewsSite!</h1>
+        <a th:href="@{/articles}" class="btn btn-success" style="margin-top: 1rem; display: inline-block;">Перейти ко всем новостям</a>
+    </section>
 
+    <h2>Последние новости</h2>
+    
     <div class="news-grid">
-        <article class="news-card" th:each="article, stat : ${articles}">
-            <div class="news-date" th:text="${article.date}">01.09.2021</div>
+        <article class="news-card" th:each="article : ${articles}">
+            <div class="news-date" th:text="${#temporals.format(article.date, 'dd.MM.yyyy')}">01.09.2021</div>
             <h2 class="news-title" th:text="${article.name}">Заголовок</h2>
             
-            <a th:href="@{'/gallery/' + ${stat.index}}" class="preview-link">
-                <img th:src="@{'/images/' + ${article.previewImage}}" 
-                     th:alt="${article.name}" 
-                     class="preview-img">
+            <a th:href="@{'/articles/' + ${article.id}}" class="preview-link">
+                <img th:src="@{'/images/' + ${article.previewImage != null ? article.previewImage : 'preview.jpg'}}" 
+                     th:alt="${article.name}" class="preview-img">
             </a>
             
-            <p class="news-desc" th:text="${article.shortDesc != null ? article.shortDesc : ''}"></p>
+            <p class="news-desc" th:text="${article.shortDesc}"></p>
             
-            <a th:href="@{'/gallery/' + ${stat.index}}" class="read-more">Читать далее</a>
+            <a th:href="@{'/articles/' + ${article.id}}" class="read-more">Читать далее</a>
         </article>
     </div>
 </main>

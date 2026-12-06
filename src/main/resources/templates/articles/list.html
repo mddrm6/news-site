@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
 <head>
     <meta charset="UTF-8">
     <title th:text="${title} + ' | NewsSite'">Новости | NewsSite</title>
@@ -7,12 +8,14 @@
 </head>
 <body>
 
-<div th:replace="~{fragments/header :: header('home')}"></div>
+<div th:replace="~{fragments/header :: header('articles')}"></div>
 
 <main>
     <div class="list-header">
         <h1>Управление новостями</h1>
-        <a th:href="@{/articles/new}" class="btn btn-success">Добавить новость</a>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/articles/new}" class="btn btn-success">Добавить новость</a>
+        </span>
     </div>
 
     <div class="news-grid">
@@ -27,19 +30,21 @@
             
             <p class="news-desc" th:text="${article.shortDesc}"></p>
             
-            <div class="card-actions">
+            <div class="card-actions" sec:authorize="isAuthenticated()">
                 <a th:href="@{'/articles/' + ${article.id}}" class="btn btn-primary">Смотреть</a>
                 <a th:href="@{'/articles/' + ${article.id} + '/edit'}" class="btn btn-warning">Редактировать</a>
-                
                 <form th:action="@{'/articles/' + ${article.id} + '/delete'}" method="post" style="display:inline;">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить новость?')">Удалить</button>
                 </form>
             </div>
+
+            <div class="card-actions" sec:authorize="!isAuthenticated()">
+                <a th:href="@{'/articles/' + ${article.id}}" class="btn btn-primary">Смотреть</a>
+            </div>
         </article>
     </div>
 
-    <!-- ПАГИНАЦИЯ -->
     <div class="pagination" th:if="${articles.totalPages > 1}">
         <a th:if="${articles.hasPrevious()}" 
            th:href="@{/articles(page=${articles.number - 1})}" class="page-link">Назад</a>

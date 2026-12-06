@@ -1,11 +1,14 @@
 package com.example.newssite.controller;
 
 import com.example.newssite.model.ArticleJson;
+import com.example.newssite.repository.ArticleRepository;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +20,12 @@ import java.util.List;
 
 @Controller
 public class MainController {
+
+    private final ArticleRepository articleRepository;
+
+    public MainController(ArticleRepository articleRepository) {
+        this.articleRepository = articleRepository;
+    }
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private List<ArticleJson> articles;
@@ -31,7 +40,8 @@ public class MainController {
     @GetMapping("/")
     public String index(Model model) {
         model.addAttribute("title", "Главная");
-        model.addAttribute("articles", articles);
+        model.addAttribute("articles", 
+            articleRepository.findAll(PageRequest.of(0, 3, Sort.by("date").descending())).getContent());
         return "index";
     }
 
