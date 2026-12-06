@@ -23,6 +23,7 @@ public class ArticleSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         if (articleRepository.count() == 0) {
+            System.out.println("База данных пуста. Генерируем фейковые новости...");
             
             List<Article> articles = new ArrayList<>();
             for (int i = 0; i < 10; i++) {
@@ -30,6 +31,9 @@ public class ArticleSeeder implements CommandLineRunner {
             }
             
             articleRepository.saveAll(articles);
+            System.out.println("Успешно добавлено " + articles.size() + " новостей.");
+        } else {
+            System.out.println("Новости уже есть в базе. Пропускаем генерацию.");
         }
     }
 }

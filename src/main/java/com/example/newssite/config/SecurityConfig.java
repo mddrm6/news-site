@@ -15,7 +15,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/about", "/contacts", "/gallery/**", "/signin", 
-                                "/articles", "/articles/**", "/css/**", "/images/**").permitAll()
+                                "/articles", "/articles/**", "/comments/**", "/css/**", "/images/**").permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.disable())

@@ -41,7 +41,7 @@ public class ArticleController {
 
     @GetMapping("/{id}")
     public String view(@PathVariable Long id, Model model) {
-        Article article = articleRepository.findById(id)
+        Article article = articleRepository.findWithCommentsById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
         model.addAttribute("title", article.getName());
         model.addAttribute("article", article);

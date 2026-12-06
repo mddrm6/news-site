@@ -1,0 +1,8 @@
+CREATE TABLE comments (
+    id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id  INTEGER NOT NULL,
+    author  VARCHAR(255) NOT NULL,
+    text    TEXT NOT NULL,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
+);
