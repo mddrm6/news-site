@@ -12,8 +12,8 @@
 
 <main>
     <div class="list-header">
-        <h1>Управление новостями</h1>
-        <span sec:authorize="isAuthenticated()">
+        <h1>Все новости</h1>
+        <span sec:authorize="hasRole('MODERATOR')">
             <a th:href="@{/articles/new}" class="btn btn-success">Добавить новость</a>
         </span>
     </div>
@@ -30,7 +30,7 @@
             
             <p class="news-desc" th:text="${article.shortDesc}"></p>
             
-            <div class="card-actions" sec:authorize="isAuthenticated()">
+            <div class="card-actions" sec:authorize="hasRole('MODERATOR')">
                 <a th:href="@{'/articles/' + ${article.id}}" class="btn btn-primary">Смотреть</a>
                 <a th:href="@{'/articles/' + ${article.id} + '/edit'}" class="btn btn-warning">Редактировать</a>
                 <form th:action="@{'/articles/' + ${article.id} + '/delete'}" method="post" style="display:inline;">
@@ -39,7 +39,7 @@
                 </form>
             </div>
 
-            <div class="card-actions" sec:authorize="!isAuthenticated()">
+            <div class="card-actions" sec:authorize="isAuthenticated() and !hasRole('MODERATOR')">
                 <a th:href="@{'/articles/' + ${article.id}}" class="btn btn-primary">Смотреть</a>
             </div>
         </article>

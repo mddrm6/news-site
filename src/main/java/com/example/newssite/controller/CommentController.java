@@ -5,6 +5,8 @@ import com.example.newssite.entity.Comment;
 import com.example.newssite.repository.ArticleRepository;
 import com.example.newssite.repository.CommentRepository;
 import jakarta.validation.Valid;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,6 +26,7 @@ public class CommentController {
         this.articleRepository = articleRepository;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/create/{articleId}")
     public String create(@PathVariable Long articleId,
                          @Valid @ModelAttribute("comment") Comment comment,
@@ -38,6 +41,7 @@ public class CommentController {
         return "redirect:/articles/" + articleId;
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         Comment comment = commentRepository.findById(id).orElseThrow();
@@ -46,6 +50,7 @@ public class CommentController {
         return "comments/edit";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/{id}/update")
     public String update(@PathVariable Long id,
                          @Valid @ModelAttribute("comment") Comment comment,
@@ -61,6 +66,7 @@ public class CommentController {
         return "redirect:/articles/" + existing.getArticle().getId();
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         Comment comment = commentRepository.findById(id).orElseThrow();

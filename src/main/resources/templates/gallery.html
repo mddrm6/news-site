@@ -36,7 +36,7 @@
                 </div>
                 <p class="comment-text" th:text="${comment.text}">Текст</p>
                 
-                <div class="comment-actions">
+                <div class="comment-actions" sec:authorize="hasRole('MODERATOR')">
                     <a th:href="@{'/comments/' + ${comment.id} + '/edit'}" class="btn btn-warning btn-sm">Редактировать</a>
                     
                     <form th:action="@{'/comments/' + ${comment.id} + '/delete'}" method="post" style="display:inline;">

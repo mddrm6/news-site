@@ -10,7 +10,11 @@
         <nav>
             <a th:href="@{/}" th:classappend="${activePage == 'home'} ? 'active'">Главная</a>
             <a th:href="@{/articles}" th:classappend="${activePage == 'articles'} ? 'active'">Все новости</a>
-            <a th:href="@{/about}" th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
+            
+            <a sec:authorize="hasRole('MODERATOR')" th:href="@{/articles/new}" 
+                th:classappend="${activePage == 'new_article'} ? 'active'">Создать новость</a>
+            
+                <a th:href="@{/about}" th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
             <a th:href="@{/contacts}" th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>
 
             <span sec:authorize="isAuthenticated()">

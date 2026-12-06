@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head><meta charset="UTF-8"><title>Доступ запрещен</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header('')}"></div>
+<main style="text-align: center; margin-top: 3rem;">
+    <h1 style="font-size: 4rem; color: #e74c3c;">403</h1>
+    <h2>Доступ запрещен</h2>
+    <p>У вас недостаточно прав для выполнения этого действия. Требуется роль модератора.</p>
+    <a th:href="@{/}" class="btn btn-primary">На главную</a>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

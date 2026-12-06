@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -48,6 +49,7 @@ public class ArticleController {
         return "gallery";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("title", "Добавить новость");
@@ -55,6 +57,7 @@ public class ArticleController {
         return "articles/form";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("article") Article article,
                        BindingResult bindingResult, Model model) {
@@ -69,6 +72,7 @@ public class ArticleController {
         return "redirect:/articles";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         Article article = articleRepository.findById(id)
@@ -78,6 +82,7 @@ public class ArticleController {
         return "articles/form";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/{id}/update")
     public String update(@PathVariable Long id,
                          @Valid @ModelAttribute("article") Article article,
@@ -102,6 +107,7 @@ public class ArticleController {
         return "redirect:/articles";
     }
 
+    @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         articleRepository.deleteById(id);
