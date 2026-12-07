@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
 <head>
     <meta charset="UTF-8">
     <title th:text="${title} + ' | NewsSite'">Галерея | NewsSite</title>
@@ -31,12 +32,13 @@
         <div class="comment-list" th:if="${not #lists.isEmpty(article.comments)}">
             <div class="comment-item" th:each="comment : ${article.comments}">
                 <div class="comment-header">
-                    <strong th:text="${comment.author}">Автор</strong>
+                    <strong th:text="${comment.user != null ? comment.user.name : comment.author}">Автор</strong>
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</span>
                 </div>
                 <p class="comment-text" th:text="${comment.text}">Текст</p>
                 
-                <div class="comment-actions" sec:authorize="hasRole('MODERATOR')">
+                <div class="comment-actions" 
+                     th:if="${#authorization.expression('hasRole(''MODERATOR'')') or #authentication.name == (comment.user != null ? comment.user.email : '')}">
                     <a th:href="@{'/comments/' + ${comment.id} + '/edit'}" class="btn btn-warning btn-sm">Редактировать</a>
                     
                     <form th:action="@{'/comments/' + ${comment.id} + '/delete'}" method="post" style="display:inline;">

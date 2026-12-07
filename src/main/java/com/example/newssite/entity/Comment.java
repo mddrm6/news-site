@@ -28,6 +28,10 @@ public class Comment {
     @JoinColumn(name = "article_id", nullable = false)
     private Article article;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private User user;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -42,4 +46,7 @@ public class Comment {
 
     public Article getArticle() { return article; }
     public void setArticle(Article article) { this.article = article; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

@@ -10,6 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface ArticleRepository extends JpaRepository<Article, Long> {
-    @EntityGraph(attributePaths = {"comments"})
+    @EntityGraph(attributePaths = {"comments", "comments.user"})
     Optional<Article> findWithCommentsById(Long id);
 }
