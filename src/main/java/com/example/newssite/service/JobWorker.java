@@ -1,5 +1,6 @@
 package com.example.newssite.service;
 
+import com.example.newssite.dto.NewArticleEvent;
 import com.example.newssite.entity.Article;
 import com.example.newssite.entity.Job;
 import com.example.newssite.repository.ArticleRepository;
@@ -16,14 +17,15 @@ public class JobWorker {
     private final JobRepository jobRepository;
     private final ArticleRepository articleRepository;
     private final EmailService emailService;
+    private final PusherService pusherService;
 
-    public JobWorker(JobRepository jobRepository, ArticleRepository articleRepository, EmailService emailService) {
+    public JobWorker(JobRepository jobRepository, ArticleRepository articleRepository, EmailService emailService, PusherService pusherService) {
         this.jobRepository = jobRepository;
         this.articleRepository = articleRepository;
         this.emailService = emailService;
+        this.pusherService = pusherService;
     }
 
-    // Аналог queue:work. Метод запускается каждые 5 секунд (5000 мс).
     @Scheduled(fixedDelay = 5000)
     public void processQueue() {
         List<Job> pendingJobs = jobRepository.findByStatus("PENDING");
@@ -38,6 +40,9 @@ public class JobWorker {
                         .orElseThrow(() -> new RuntimeException("Статья не найдена: " + job.getArticleId()));
 
                 emailService.sendNewArticleNotification(article);
+
+                pusherService.broadcastNewArticle(new NewArticleEvent(article.getId(), article.getName()));
+                System.out.println("Воркер: Пуш-уведомление отправлено.");
 
                 job.setStatus("DONE");
                 job.setProcessedAt(LocalDateTime.now());

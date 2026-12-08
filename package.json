@@ -1,0 +1,30 @@
+{
+  "name": "news-site",
+  "version": "1.0.0",
+  "description": "## Запуск mvn spring-boot:run",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mddrm6/news-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mddrm6/news-site/issues"
+  },
+  "homepage": "https://github.com/mddrm6/news-site#readme",
+  "dependencies": {
+    "laravel-echo": "^2.6.3",
+    "pusher-js": "^8.6.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^8.4.2"
+  }
+}

@@ -41,3 +41,6 @@ news-site_ssh.pub
 .idea/
 *.iml
 .vscode/
+
+# VUE
+node_modules/

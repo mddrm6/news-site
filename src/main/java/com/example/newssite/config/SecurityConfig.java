@@ -19,7 +19,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/about", "/contacts", "/articles", 
                                  "/signin", "/register", "/login", 
-                                 "/css/**", "/images/**").permitAll()
+                                 "/css/**", "/images/**", "/build/**").permitAll()
                 .requestMatchers("/moderation/**").hasRole("MODERATOR")
                 .anyRequest().authenticated()
             )
