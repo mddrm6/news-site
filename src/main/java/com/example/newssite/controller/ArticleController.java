@@ -2,6 +2,7 @@ package com.example.newssite.controller;
 
 import com.example.newssite.entity.Article;
 import com.example.newssite.repository.ArticleRepository;
+import com.example.newssite.service.EmailService;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -25,9 +26,11 @@ import java.time.LocalDateTime;
 public class ArticleController {
 
     private final ArticleRepository articleRepository;
+    private final EmailService emailService;
 
-    public ArticleController(ArticleRepository articleRepository) {
+    public ArticleController(ArticleRepository articleRepository, EmailService emailService) {
         this.articleRepository = articleRepository;
+        this.emailService = emailService;
     }
 
     @GetMapping
@@ -65,10 +68,14 @@ public class ArticleController {
             model.addAttribute("title", "Добавить новость");
             return "articles/form"; 
         }
+        
         if (article.getDate() == null) {
             article.setDate(LocalDateTime.now());
         }
-        articleRepository.save(article);
+
+        Article savedArticle = articleRepository.save(article);
+        emailService.sendNewArticleNotification(savedArticle);
+
         return "redirect:/articles";
     }
 
