@@ -2,9 +2,10 @@ package com.example.newssite.controller;
 
 import com.example.newssite.entity.Article;
 import com.example.newssite.entity.Comment;
+import com.example.newssite.entity.Job;
 import com.example.newssite.repository.ArticleRepository;
 import com.example.newssite.repository.CommentRepository;
-import com.example.newssite.service.EmailService;
+import com.example.newssite.repository.JobRepository;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -29,13 +30,13 @@ import java.util.List;
 public class ArticleController {
 
     private final ArticleRepository articleRepository;
-    private final EmailService emailService;
     private final CommentRepository commentRepository;
+    private final JobRepository jobRepository;
 
-    public ArticleController(ArticleRepository articleRepository, EmailService emailService, CommentRepository commentRepository) {
+    public ArticleController(ArticleRepository articleRepository, CommentRepository commentRepository, JobRepository jobRepository) {
         this.articleRepository = articleRepository;
-        this.emailService = emailService;
         this.commentRepository = commentRepository;
+        this.jobRepository = jobRepository;
     }
 
     @GetMapping
@@ -83,7 +84,14 @@ public class ArticleController {
         }
 
         Article savedArticle = articleRepository.save(article);
-        emailService.sendNewArticleNotification(savedArticle);
+        
+        Job job = new Job();
+        job.setArticleId(savedArticle.getId());
+        job.setStatus("PENDING");
+        job.setCreatedAt(LocalDateTime.now());
+        jobRepository.save(job);
+
+        System.out.println("Задача на отправку письма для статьи #" + savedArticle.getId() + " добавлена в очередь.");
 
         return "redirect:/articles";
     }
