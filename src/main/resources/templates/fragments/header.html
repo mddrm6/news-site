@@ -11,8 +11,10 @@
             <a th:href="@{/}" th:classappend="${activePage == 'home'} ? 'active'">Главная</a>
             <a th:href="@{/articles}" th:classappend="${activePage == 'articles'} ? 'active'">Все новости</a>
             
-            <a sec:authorize="hasRole('MODERATOR')" th:href="@{/articles/new}" 
-                th:classappend="${activePage == 'new_article'} ? 'active'">Создать новость</a>
+            <span sec:authorize="hasRole('MODERATOR')">
+                <a th:href="@{/articles/new}" th:classappend="${activePage == 'new_article'} ? 'active'">Создать новость</a>
+                <a th:href="@{/moderation/comments}" th:classappend="${activePage == 'moderation'} ? 'active'" style="color: #f1c40f;">Модерация</a>
+            </span>
             
                 <a th:href="@{/about}" th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
             <a th:href="@{/contacts}" th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>

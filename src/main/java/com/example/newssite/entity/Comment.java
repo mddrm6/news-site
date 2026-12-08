@@ -32,6 +32,9 @@ public class Comment {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Column(name = "is_approved", nullable = false)
+    private Boolean isApproved = false;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -49,4 +52,7 @@ public class Comment {
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
+    public Boolean getIsApproved() { return isApproved; }
+    public void setIsApproved(Boolean isApproved) { this.isApproved = isApproved; }
 }

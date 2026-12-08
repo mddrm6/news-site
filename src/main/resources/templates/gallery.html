@@ -29,8 +29,12 @@
     <section class="comments-section">
         <h2>Комментарии (<span th:text="${article.comments.size()}">0</span>)</h2>
 
-        <div class="comment-list" th:if="${not #lists.isEmpty(article.comments)}">
-            <div class="comment-item" th:each="comment : ${article.comments}">
+        <div th:if="${param.pending}" style="background: #fff3cd; color: #856404; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid #ffeeba;">
+            Ваш комментарий отправлен на проверку и появится после одобрения модератором.
+        </div>
+
+        <div class="comment-list" th:if="${not #lists.isEmpty(comments)}">
+            <div class="comment-item" th:each="comment : ${comments}">
                 <div class="comment-header">
                     <strong th:text="${comment.user != null ? comment.user.name : comment.author}">Автор</strong>
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</span>

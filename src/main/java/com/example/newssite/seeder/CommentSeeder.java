@@ -50,6 +50,7 @@ public class CommentSeeder implements CommandLineRunner {
                     User randomUser = users.get(random.nextInt(users.size()));
                     c.setUser(randomUser);
                     c.setAuthor(randomUser.getName());
+                    c.setIsApproved(random.nextBoolean());
                     comments.add(c);
                 }
             }

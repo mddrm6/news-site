@@ -48,9 +48,10 @@ public class CommentController {
         comment.setUser(currentUser);   
         comment.setAuthor(currentUser.getName());
         comment.setCreatedAt(LocalDateTime.now());
+        comment.setIsApproved(false);
 
         commentRepository.save(comment);
-        return "redirect:/articles/" + articleId;
+        return "redirect:/articles/" + articleId + "?pending";
     }
 
     @PreAuthorize("hasRole('MODERATOR') or @commentSecurity.isAuthor(#id, authentication.name)")

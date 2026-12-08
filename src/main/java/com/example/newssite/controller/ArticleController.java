@@ -1,7 +1,9 @@
 package com.example.newssite.controller;
 
 import com.example.newssite.entity.Article;
+import com.example.newssite.entity.Comment;
 import com.example.newssite.repository.ArticleRepository;
+import com.example.newssite.repository.CommentRepository;
 import com.example.newssite.service.EmailService;
 
 import jakarta.validation.Valid;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Controller
 @RequestMapping("/articles")
@@ -27,10 +30,12 @@ public class ArticleController {
 
     private final ArticleRepository articleRepository;
     private final EmailService emailService;
+    private final CommentRepository commentRepository;
 
-    public ArticleController(ArticleRepository articleRepository, EmailService emailService) {
+    public ArticleController(ArticleRepository articleRepository, EmailService emailService, CommentRepository commentRepository) {
         this.articleRepository = articleRepository;
         this.emailService = emailService;
+        this.commentRepository = commentRepository;
     }
 
     @GetMapping
@@ -47,8 +52,12 @@ public class ArticleController {
     public String view(@PathVariable Long id, Model model) {
         Article article = articleRepository.findWithCommentsById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
+        
+        List<Comment> approvedComments = commentRepository.findByArticleIdAndIsApprovedTrueOrderByCreatedAtDesc(id);
+        
         model.addAttribute("title", article.getName());
         model.addAttribute("article", article);
+        model.addAttribute("comments", approvedComments);
         return "gallery";
     }
 
@@ -68,7 +77,7 @@ public class ArticleController {
             model.addAttribute("title", "Добавить новость");
             return "articles/form"; 
         }
-        
+
         if (article.getDate() == null) {
             article.setDate(LocalDateTime.now());
         }
