@@ -1,8 +1,13 @@
 package com.example.newssite.service;
 
+import com.example.newssite.command.DailyStatsCommand.TopArticle;
 import com.example.newssite.entity.Article;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -50,6 +55,29 @@ public class EmailService {
             System.err.println("Ошибка при отправке почты: " + e.getMessage());
         } catch (Exception e) {
             System.err.println("Непредвиденная ошибка почты: " + e.getMessage());
+        }
+    }
+
+    public void sendDailyStatsEmail(long totalViews, long newComments, List<TopArticle> topArticles) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(fromAddress, "NewsSite Statistics");
+            helper.setTo(moderatorEmail);
+            helper.setSubject("Статистика сайта за " + LocalDate.now());
+
+            Context context = new Context();
+            context.setVariable("totalViews", totalViews);
+            context.setVariable("newComments", newComments);
+            context.setVariable("topArticles", topArticles);
+            context.setVariable("today", LocalDate.now());
+
+            String html = templateEngine.process("mail/daily-stats", context);
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (Exception e) {
+            System.err.println("Ошибка отправки статистики: " + e.getMessage());
         }
     }
 }

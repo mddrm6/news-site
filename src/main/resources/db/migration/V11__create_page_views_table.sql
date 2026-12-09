@@ -1,0 +1,8 @@
+CREATE TABLE page_views (
+    id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    url VARCHAR(500) NOT NULL,
+    article_id INTEGER,
+    ip_address VARCHAR(50),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE SET NULL
+);
