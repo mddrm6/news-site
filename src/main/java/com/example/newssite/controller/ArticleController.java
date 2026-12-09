@@ -6,6 +6,7 @@ import com.example.newssite.entity.Job;
 import com.example.newssite.repository.ArticleRepository;
 import com.example.newssite.repository.CommentRepository;
 import com.example.newssite.repository.JobRepository;
+import com.example.newssite.service.NotificationService;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -32,11 +34,13 @@ public class ArticleController {
     private final ArticleRepository articleRepository;
     private final CommentRepository commentRepository;
     private final JobRepository jobRepository;
+    private final NotificationService notificationService;
 
-    public ArticleController(ArticleRepository articleRepository, CommentRepository commentRepository, JobRepository jobRepository) {
+    public ArticleController(ArticleRepository articleRepository, CommentRepository commentRepository, JobRepository jobRepository, NotificationService notificationService) {
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
         this.jobRepository = jobRepository;
+        this.notificationService = notificationService;
     }
 
     @GetMapping
@@ -73,7 +77,7 @@ public class ArticleController {
     @PreAuthorize("hasRole('MODERATOR')")
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("article") Article article,
-                       BindingResult bindingResult, Model model) {
+                       BindingResult bindingResult, Model model, Principal principal) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("title", "Добавить новость");
             return "articles/form"; 
@@ -92,6 +96,8 @@ public class ArticleController {
         jobRepository.save(job);
 
         System.out.println("Задача на отправку письма для статьи #" + savedArticle.getId() + " добавлена в очередь.");
+
+        notificationService.notifyReadersAboutNewArticle(savedArticle, principal.getName());
 
         return "redirect:/articles";
     }

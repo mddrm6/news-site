@@ -19,6 +19,27 @@
                 <a th:href="@{/about}" th:classappend="${activePage == 'about'} ? 'active'">О нас</a>
             <a th:href="@{/contacts}" th:classappend="${activePage == 'contacts'} ? 'active'">Контакты</a>
 
+            <details class="notif-dropdown" sec:authorize="isAuthenticated()">
+                <summary>
+                    🔔
+                    <span th:if="${unreadNotificationsCount > 0}" 
+                        th:text="${unreadNotificationsCount}" 
+                        class="notif-badge">0</span>
+                </summary>
+                <ul class="notif-list">
+                    <li th:each="n : ${unreadNotifications}">
+                        <a th:href="@{'/notifications/' + ${n.id} + '/open'}"
+                        th:text="${n.message}">Добавлена статья...</a>
+                        <div class="notif-time" 
+                            th:text="${#temporals.format(n.createdAt, 'dd.MM.yyyy HH:mm')}"></div>
+                    </li>
+                    <li th:if="${#lists.isEmpty(unreadNotifications)}" 
+                        class="notif-empty">
+                        Нет новых уведомлений
+                    </li>
+                </ul>
+            </details>
+
             <span sec:authorize="isAuthenticated()">
                 <span sec:authentication="name" style="color: #fff; margin-left: 1rem;"></span>
                 

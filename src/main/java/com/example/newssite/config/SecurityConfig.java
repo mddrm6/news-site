@@ -20,6 +20,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/about", "/contacts", "/articles", 
                                  "/signin", "/register", "/login", 
                                  "/css/**", "/images/**", "/build/**").permitAll()
+                .requestMatchers("/notifications/**").authenticated()
                 .requestMatchers("/moderation/**").hasRole("MODERATOR")
                 .anyRequest().authenticated()
             )
