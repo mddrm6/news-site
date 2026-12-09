@@ -46,7 +46,7 @@
     </div>
 
     <div class="pagination" th:if="${articles.totalPages > 1}">
-        <a th:if="${articles.hasPrevious()}" 
+        <a th:if="${articles.number > 0}" 
            th:href="@{/articles(page=${articles.number - 1})}" class="page-link">Назад</a>
 
         <span th:each="i : ${#numbers.sequence(0, articles.totalPages - 1)}">
@@ -56,7 +56,7 @@
                class="page-link">1</a>
         </span>
 
-        <a th:if="${articles.hasNext()}" 
+        <a th:if="${articles.number < articles.totalPages - 1}" 
            th:href="@{/articles(page=${articles.number + 1})}" class="page-link">Вперед</a>
     </div>
 </main>

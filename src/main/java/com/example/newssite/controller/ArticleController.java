@@ -1,14 +1,17 @@
 package com.example.newssite.controller;
 
+import com.example.newssite.dto.CachedPage;
 import com.example.newssite.entity.Article;
-import com.example.newssite.entity.Comment;
 import com.example.newssite.entity.Job;
 import com.example.newssite.repository.ArticleRepository;
 import com.example.newssite.repository.CommentRepository;
 import com.example.newssite.repository.JobRepository;
+import com.example.newssite.service.CacheService;
 import com.example.newssite.service.NotificationService;
 
 import jakarta.validation.Valid;
+import tools.jackson.core.type.TypeReference;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -24,8 +27,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Controller
 @RequestMapping("/articles")
@@ -35,34 +38,65 @@ public class ArticleController {
     private final CommentRepository commentRepository;
     private final JobRepository jobRepository;
     private final NotificationService notificationService;
+    private final CacheService cacheService;
 
-    public ArticleController(ArticleRepository articleRepository, CommentRepository commentRepository, JobRepository jobRepository, NotificationService notificationService) {
+    public ArticleController(ArticleRepository articleRepository, 
+                             CommentRepository commentRepository, 
+                             JobRepository jobRepository, 
+                             NotificationService notificationService, 
+                             CacheService cacheService) {
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
         this.jobRepository = jobRepository;
         this.notificationService = notificationService;
+        this.cacheService = cacheService;
     }
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, Model model) {
-        Page<Article> articlePage = articleRepository.findAll(
-                PageRequest.of(page, 5, Sort.by("date").descending())
+        String cacheKey = "articles_page_" + page;
+
+        CachedPage<Article> cachedPage = cacheService.remember(
+                cacheKey,
+                Duration.ofMinutes(10),                     
+                new TypeReference<CachedPage<Article>>() {},
+                () -> {
+                    Page<Article> articlePage = articleRepository.findAll(
+                            PageRequest.of(page, 5, Sort.by("date").descending())
+                    );
+                    return new CachedPage<>(
+                            articlePage.getContent(),
+                            articlePage.getNumber(),
+                            articlePage.getTotalPages(),
+                            articlePage.getTotalElements()
+                    );
+                }
         );
+
         model.addAttribute("title", "Все новости");
-        model.addAttribute("articles", articlePage);
+        model.addAttribute("articles", cachedPage);
         return "articles/list";
     }
 
     @GetMapping("/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        Article article = articleRepository.findWithCommentsById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
-        
-        List<Comment> approvedComments = commentRepository.findByArticleIdAndIsApprovedTrueOrderByCreatedAtDesc(id);
-        
+    public String view(@PathVariable Long id, Model model) {        
+        String cacheKey = "article_" + id;
+
+        Article article = cacheService.rememberForever(
+                cacheKey,
+                new TypeReference<Article>() {},
+                () -> {
+                    Article a = articleRepository.findWithCommentsById(id)
+                            .orElseThrow(() -> new IllegalArgumentException("Новость не найдена: " + id));
+                    a.setApprovedComments(commentRepository
+                            .findByArticleIdAndIsApprovedTrueOrderByCreatedAtDesc(id));
+                    return a;
+                }
+        );
+
         model.addAttribute("title", article.getName());
         model.addAttribute("article", article);
-        model.addAttribute("comments", approvedComments);
+        model.addAttribute("comments", article.getApprovedComments());
         return "gallery";
     }
 
@@ -99,6 +133,8 @@ public class ArticleController {
 
         notificationService.notifyReadersAboutNewArticle(savedArticle, principal.getName());
 
+        cacheService.forgetByPrefix("articles_page_");
+
         return "redirect:/articles";
     }
 
@@ -134,6 +170,9 @@ public class ArticleController {
         }
         
         articleRepository.save(existing);
+
+        cacheService.flush();
+
         return "redirect:/articles";
     }
 
@@ -141,6 +180,9 @@ public class ArticleController {
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         articleRepository.deleteById(id);
+
+        cacheService.flush();
+
         return "redirect:/articles";
     }
 }

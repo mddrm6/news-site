@@ -6,6 +6,7 @@ import com.example.newssite.entity.User;
 import com.example.newssite.repository.ArticleRepository;
 import com.example.newssite.repository.CommentRepository;
 import com.example.newssite.repository.UserRepository;
+import com.example.newssite.service.CacheService;
 
 import jakarta.validation.Valid;
 
@@ -25,11 +26,16 @@ public class CommentController {
     private final CommentRepository commentRepository;
     private final ArticleRepository articleRepository;
      private final UserRepository userRepository;
+     private final CacheService cacheService;
 
-    public CommentController(CommentRepository commentRepository, ArticleRepository articleRepository, UserRepository userRepository) {
+    public CommentController(CommentRepository commentRepository, 
+                             ArticleRepository articleRepository, 
+                             UserRepository userRepository,
+                             CacheService cacheService) {
         this.commentRepository = commentRepository;
         this.articleRepository = articleRepository;
         this.userRepository = userRepository;
+        this.cacheService = cacheService;
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -51,6 +57,9 @@ public class CommentController {
         comment.setIsApproved(false);
 
         commentRepository.save(comment);
+
+        cacheService.forget("article_" + articleId);
+
         return "redirect:/articles/" + articleId + "?pending";
     }
 
@@ -76,6 +85,9 @@ public class CommentController {
         existing.setAuthor(comment.getAuthor());
         existing.setText(comment.getText());
         commentRepository.save(existing);
+
+        cacheService.forget("article_" + comment.getArticle().getId());
+
         return "redirect:/articles/" + existing.getArticle().getId();
     }
 
@@ -85,6 +97,9 @@ public class CommentController {
         Comment comment = commentRepository.findById(id).orElseThrow();
         Long articleId = comment.getArticle().getId();
         commentRepository.delete(comment);
+
+        cacheService.forget("article_" + articleId);
+
         return "redirect:/articles/" + articleId;
     }
 }

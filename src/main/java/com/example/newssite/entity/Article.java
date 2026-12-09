@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "articles")
 public class Article {
@@ -39,8 +41,12 @@ public class Article {
     @Column(nullable = false)
     private LocalDateTime date;
 
+    @JsonIgnore  
     @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Comment> comments = new ArrayList<>();
+
+    @Transient
+    private List<Comment> approvedComments;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -58,4 +64,6 @@ public class Article {
     public void setDate(LocalDateTime date) { this.date = date; }
     public List<Comment> getComments() { return comments; }
     public void setComments(List<Comment> comments) { this.comments = comments; }
+    public List<Comment> getApprovedComments() { return approvedComments; }
+    public void setApprovedComments(List<Comment> l) { this.approvedComments = l; }
 }

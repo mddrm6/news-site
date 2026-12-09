@@ -1,0 +1,6 @@
+CREATE TABLE cache (
+    id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    cache_key  VARCHAR(255) NOT NULL UNIQUE,
+    value   TEXT NOT NULL,
+    expiration TIMESTAMP
+);
